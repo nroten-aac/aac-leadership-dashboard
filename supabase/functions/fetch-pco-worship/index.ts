@@ -92,6 +92,8 @@ serve(async (req) => {
         ccliNumber: s.attributes?.ccli_number ? String(s.attributes.ccli_number) : "",
         themes: s.attributes?.themes || "",
         lastScheduledAt: s.attributes?.last_scheduled_at || null,
+        defaultKey: "" as string,
+        bpm: null as number | null,
       }));
 
     const songById = new Map(songs.map((s) => [s.id, s]));
@@ -146,7 +148,7 @@ serve(async (req) => {
             try {
               const [itemsRes, teamRes] = await Promise.all([
                 pcFetch(
-                  `/service_types/${st.id}/plans/${plan.id}/items?include=song&per_page=100`,
+                  `/service_types/${st.id}/plans/${plan.id}/items?include=song,arrangement,key&per_page=100`,
                   PC_APP_ID,
                   PC_SECRET
                 ),
@@ -170,8 +172,12 @@ serve(async (req) => {
               const teamName = uniqueLeaders.length > 0 ? uniqueLeaders.join(" & ") : "Unassigned";
 
               const includedSongs = new Map<string, any>();
+              const includedArrangements = new Map<string, any>();
+              const includedKeys = new Map<string, any>();
               for (const inc of itemsRes.included || []) {
                 if (inc.type === "Song") includedSongs.set(inc.id, inc);
+                if (inc.type === "Arrangement") includedArrangements.set(inc.id, inc);
+                if (inc.type === "Key") includedKeys.set(inc.id, inc);
               }
               let songCount = 0;
               for (const item of itemsRes.data || []) {
@@ -181,6 +187,20 @@ serve(async (req) => {
                 const songId = songRelId || `title:${(item.attributes?.title || "").toLowerCase()}`;
                 const incSong = songRelId ? includedSongs.get(songRelId) : null;
                 const dbSong = songRelId ? songById.get(songRelId) : null;
+
+                // Capture key & BPM from the most recent scheduled arrangement/key
+                if (dbSong) {
+                  const arrId = item.relationships?.arrangement?.data?.id;
+                  const keyId = item.relationships?.key?.data?.id;
+                  const incArr = arrId ? includedArrangements.get(arrId) : null;
+                  const incKey = keyId ? includedKeys.get(keyId) : null;
+                  const foundKey = incKey?.attributes?.starting_key || incArr?.attributes?.chord_chart_key || "";
+                  const foundBpm = typeof incArr?.attributes?.bpm === "number" && incArr.attributes.bpm > 0
+                    ? Math.round(incArr.attributes.bpm)
+                    : null;
+                  if (!dbSong.defaultKey && foundKey) dbSong.defaultKey = foundKey;
+                  if (dbSong.bpm === null && foundBpm !== null) dbSong.bpm = foundBpm;
+                }
                 const songTitle =
                   incSong?.attributes?.title ||
                   dbSong?.title ||

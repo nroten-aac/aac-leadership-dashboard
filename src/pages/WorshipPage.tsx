@@ -4,6 +4,7 @@ import AIChatPanel from "@/components/dashboard/AIChatPanel";
 import WorshipFrequencyChart, { SongFrequencyRow } from "@/components/worship/WorshipFrequencyChart";
 import RotationInsights, { DustySongItem, RepeatAlertItem } from "@/components/worship/RotationInsights";
 import WorshipPlanner from "@/components/worship/WorshipPlanner";
+import TeamCrossPollination from "@/components/worship/TeamCrossPollination";
 import { useWorshipData } from "@/hooks/useWorshipData";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,11 @@ const WorshipPage = () => {
   const [search, setSearch] = useState("");
   const [sortField, setSortField] = useState<SortField>("totalPlays");
   const [sortAsc, setSortAsc] = useState(false);
+  const [draftIds, setDraftIds] = useState<string[]>([]);
+
+  const toggleDraft = (id: string) => {
+    setDraftIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
 
   // Fetch 24 months once so switching months/quarters/rolling is instant
   const { data, isLoading, isFetching, error, refetch } = useWorshipData(24);
@@ -460,8 +466,23 @@ const WorshipPage = () => {
               </div>
             </div>
 
-            {/* Sunday Planning Tool: Fresh Suggestions Bar + Theme Matcher + Draft Setlist */}
-            <WorshipPlanner songs={data?.songs ?? []} lastPlayedBySong={lastPlayedBySong} />
+            {/* Sunday Planning Tool: AI Sermon Helper + Fresh Suggestions + Theme Matcher + Draft Setlist */}
+            <WorshipPlanner
+              songs={data?.songs ?? []}
+              lastPlayedBySong={lastPlayedBySong}
+              draftIds={draftIds}
+              onToggleDraft={toggleDraft}
+              onSetDraft={setDraftIds}
+            />
+
+            {/* Team Cross-Pollination */}
+            <TeamCrossPollination
+              teamNames={teamNames}
+              plays={scopedPlays}
+              songs={data?.songs ?? []}
+              draftIds={draftIds}
+              onToggleDraft={toggleDraft}
+            />
 
             {/* Rotation Health Insights */}
             <RotationInsights repeatAlerts={repeatAlerts} dustySongs={dustySongs} />

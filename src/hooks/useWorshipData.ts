@@ -13,6 +13,8 @@ export interface WorshipSong {
   ccliNumber: string;
   themes: string;
   lastScheduledAt: string | null;
+  defaultKey?: string;
+  bpm?: number | null;
 }
 
 export interface WorshipPlay {
