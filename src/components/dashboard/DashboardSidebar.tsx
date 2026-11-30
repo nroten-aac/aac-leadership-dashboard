@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Calendar, DollarSign, Settings, LogOut, ClipboardEdit, Shield } from "lucide-react";
+import { LayoutDashboard, Users, Calendar, DollarSign, Settings, LogOut, ClipboardEdit, Shield, Music } from "lucide-react";
 import SheepIcon from "@/components/icons/SheepIcon";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/usePermissions";
@@ -16,6 +16,7 @@ const DashboardSidebar = () => {
     { icon: LayoutDashboard, label: "Summary Overview", path: "/", tabId: "dashboard" },
     { icon: DollarSign, label: "Giving", path: "/giving", tabId: "giving" },
     { icon: Calendar, label: "Projects", path: "/projects", tabId: "projects" },
+    { icon: Music, label: "Worship", path: "/worship", tabId: "worship" },
     { icon: ClipboardEdit, label: "Data Entry", path: "/data-entry", tabId: "data-entry" },
   ];
 

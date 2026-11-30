@@ -10,6 +10,7 @@ export const ALL_TABS = [
   { id: "giving", label: "Giving" },
   { id: "discipleship", label: "Discipleship" },
   { id: "projects", label: "Projects" },
+  { id: "worship", label: "Worship" },
 ] as const;
 
 export type TabId = (typeof ALL_TABS)[number]["id"];
