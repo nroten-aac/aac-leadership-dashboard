@@ -17,11 +17,14 @@ export interface SongFrequencyRow {
   totalPlays: number;
   teamCounts: Record<string, number>;
   lastPlayed: string | null;
+  shortestGapDays: number | null;
 }
 
 interface Props {
   rows: SongFrequencyRow[];
   teamNames: string[];
+  selectedTeam: string;
+  periodLabel: string;
 }
 
 const TEAM_COLORS = [
@@ -31,17 +34,23 @@ const TEAM_COLORS = [
   "hsl(var(--muted-foreground))",
 ];
 
-const WorshipFrequencyChart = ({ rows, teamNames }: Props) => {
+const WorshipFrequencyChart = ({ rows, teamNames, selectedTeam, periodLabel }: Props) => {
+  const visibleTeams = selectedTeam === "all" ? teamNames : [selectedTeam];
+
   const topSongs = rows
-    .filter((r) => r.totalPlays > 0)
-    .sort((a, b) => b.totalPlays - a.totalPlays)
+    .map((r) => ({
+      ...r,
+      scopedPlays: selectedTeam === "all" ? r.totalPlays : r.teamCounts[selectedTeam] || 0,
+    }))
+    .filter((r) => r.scopedPlays > 0)
+    .sort((a, b) => b.scopedPlays - a.scopedPlays)
     .slice(0, 12)
     .map((r) => {
       const entry: Record<string, string | number> = {
         name: r.title.length > 22 ? `${r.title.slice(0, 21)}…` : r.title,
         fullTitle: r.title,
       };
-      for (const team of teamNames) {
+      for (const team of visibleTeams) {
         entry[team] = r.teamCounts[team] || 0;
       }
       return entry;
@@ -59,10 +68,12 @@ const WorshipFrequencyChart = ({ rows, teamNames }: Props) => {
     <div className="bg-card rounded-2xl p-6 shadow-soft">
       <div className="mb-4">
         <h2 className="text-lg font-display font-semibold text-foreground">
-          Top Played Songs by Worship Team
+          Top Played Songs{selectedTeam !== "all" ? ` — ${selectedTeam}` : " by Lead Singer"}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Comparison of how often each worship team has led the most-played songs
+          {selectedTeam === "all"
+            ? `Comparison of how often each lead singer has led the most-played songs (${periodLabel})`
+            : `Most frequently led songs by ${selectedTeam} (${periodLabel})`}
         </p>
       </div>
       <div className="h-[380px] w-full">
@@ -91,15 +102,18 @@ const WorshipFrequencyChart = ({ rows, teamNames }: Props) => {
               labelFormatter={(_, payload) => payload?.[0]?.payload?.fullTitle || ""}
             />
             <Legend wrapperStyle={{ fontSize: "14px", paddingTop: "8px" }} />
-            {teamNames.map((team, idx) => (
+            {visibleTeams.map((team) => {
+              const colorIdx = Math.max(0, teamNames.indexOf(team));
+              return (
               <Bar
                 key={team}
                 dataKey={team}
-                fill={TEAM_COLORS[idx % TEAM_COLORS.length]}
+                fill={TEAM_COLORS[colorIdx % TEAM_COLORS.length]}
                 radius={[6, 6, 0, 0]}
                 maxBarSize={28}
               />
-            ))}
+              );
+            })}
           </BarChart>
         </ResponsiveContainer>
       </div>
