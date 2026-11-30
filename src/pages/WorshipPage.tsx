@@ -3,6 +3,7 @@ import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import AIChatPanel from "@/components/dashboard/AIChatPanel";
 import WorshipFrequencyChart, { SongFrequencyRow } from "@/components/worship/WorshipFrequencyChart";
 import RotationInsights, { DustySongItem, RepeatAlertItem } from "@/components/worship/RotationInsights";
+import WorshipPlanner from "@/components/worship/WorshipPlanner";
 import { useWorshipData } from "@/hooks/useWorshipData";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -171,6 +172,18 @@ const WorshipPage = () => {
 
     return Array.from(map.values());
   }, [data, scopedPlays]);
+
+  const lastPlayedBySong = useMemo(() => {
+    const map = new Map<string, string | null>();
+    for (const s of data?.songs ?? []) {
+      map.set(s.id, s.lastScheduledAt ? s.lastScheduledAt.slice(0, 10) : null);
+    }
+    for (const p of data?.plays ?? []) {
+      const prev = map.get(p.songId);
+      if (!prev || p.planDate > prev) map.set(p.songId, p.planDate);
+    }
+    return map;
+  }, [data?.songs, data?.plays]);
 
   const { uniqueSongsPlayed, libraryPct, avgPlaysPerSong, top10SharePct, quickRepeatCount, repeatAlerts, dustySongs } =
     useMemo(() => {
@@ -446,6 +459,9 @@ const WorshipPage = () => {
                 <div className="text-xs text-muted-foreground mt-1">{periodLabel}</div>
               </div>
             </div>
+
+            {/* Sunday Planning Tool: Fresh Suggestions Bar + Theme Matcher + Draft Setlist */}
+            <WorshipPlanner songs={data?.songs ?? []} lastPlayedBySong={lastPlayedBySong} />
 
             {/* Rotation Health Insights */}
             <RotationInsights repeatAlerts={repeatAlerts} dustySongs={dustySongs} />
