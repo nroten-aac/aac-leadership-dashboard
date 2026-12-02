@@ -1,4 +1,4 @@
-import { AlertTriangle, Sparkles } from "lucide-react";
+import { AlertTriangle, Sparkles, Clock3 } from "lucide-react";
 import { format, parseISO } from "date-fns";
 
 export interface RepeatAlertItem {
@@ -33,94 +33,77 @@ const formatShortDate = (iso: string | null) => {
 
 const RotationInsights = ({ repeatAlerts, dustySongs }: Props) => {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Heavy Rotation / Repeat Alerts */}
-      <div className="bg-card rounded-2xl p-6 shadow-soft">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
-              Heavy Rotation &amp; Quick Repeats
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Songs played most frequently or repeated within 28 days
-            </p>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft">
+        <div className="h-1 bg-accent" />
+        <div className="p-5 sm:p-6">
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent"><AlertTriangle className="h-5 w-5" /></div>
+              <div>
+                <h3 className="font-display text-lg font-semibold text-foreground">Heavy rotation</h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">Frequent songs and repeats within 28 days</p>
+              </div>
+            </div>
+            {repeatAlerts.length > 0 && <span className="rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent-foreground">{repeatAlerts.length} to watch</span>}
           </div>
-        </div>
 
-        {repeatAlerts.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">
-            No repeated songs in this period — great variety!
-          </p>
-        ) : (
-          <ul className="divide-y divide-border/50">
-            {repeatAlerts.slice(0, 6).map((item) => (
-              <li key={item.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                <div className="min-w-0">
-                  <div className="font-medium text-foreground truncate">{item.title}</div>
-                  <div className="text-xs text-muted-foreground">
-                    Last played {formatShortDate(item.lastPlayed)}
-                    {item.shortestGapDays !== null && (
-                      <span> · shortest gap {item.shortestGapDays}d</span>
-                    )}
+          {repeatAlerts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-muted/20 py-10 text-center text-sm text-muted-foreground">No repeated songs in this period — great variety!</div>
+          ) : (
+            <ul className="space-y-2">
+              {repeatAlerts.slice(0, 6).map((item, index) => (
+                <li key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-muted/25 px-3 py-3 text-sm transition-colors hover:bg-muted/45">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-card text-[11px] font-bold text-muted-foreground shadow-sm">{index + 1}</span>
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-foreground">{item.title}</div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">
+                        Last played {formatShortDate(item.lastPlayed)}{item.shortestGapDays !== null && <span> · shortest gap {item.shortestGapDays}d</span>}
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <span
-                  className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                    item.shortestGapDays !== null && item.shortestGapDays <= 21
-                      ? "bg-destructive/15 text-destructive"
-                      : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                  }`}
-                >
-                  {item.playCount}x
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {/* Ready to Bring Back (Dusty Library Songs) */}
-      <div className="bg-card rounded-2xl p-6 shadow-soft">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
-              Ready to Rotate Back In
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Library songs not played in the last 90+ days
-            </p>
-          </div>
-          <span className="text-xs font-medium text-muted-foreground">
-            {dustySongs.length} available
-          </span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${item.shortestGapDays !== null && item.shortestGapDays <= 21 ? "bg-destructive/15 text-destructive" : "bg-accent/15 text-accent-foreground"}`}>{item.playCount}x</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
+      </section>
 
-        {dustySongs.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">
-            Every song in the library has been played recently!
-          </p>
-        ) : (
-          <ul className="divide-y divide-border/50">
-            {dustySongs.slice(0, 6).map((song) => (
-              <li key={song.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                <div className="min-w-0">
-                  <div className="font-medium text-foreground truncate">{song.title}</div>
-                  {song.author && (
-                    <div className="text-xs text-muted-foreground truncate">{song.author}</div>
-                  )}
-                </div>
-                <span className="shrink-0 text-xs text-muted-foreground whitespace-nowrap">
-                  {song.daysSinceLastPlayed !== null
-                    ? `${song.daysSinceLastPlayed}d ago`
-                    : "Not played"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft">
+        <div className="h-1 bg-secondary" />
+        <div className="p-5 sm:p-6">
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/10 text-secondary"><Sparkles className="h-5 w-5" /></div>
+              <div>
+                <h3 className="font-display text-lg font-semibold text-foreground">Ready to bring back</h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">Library songs resting for 90+ days</p>
+              </div>
+            </div>
+            <span className="rounded-full bg-secondary/10 px-2.5 py-1 text-[11px] font-semibold text-secondary">{dustySongs.length} available</span>
+          </div>
+
+          {dustySongs.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-muted/20 py-10 text-center text-sm text-muted-foreground">Every song in the library has been played recently!</div>
+          ) : (
+            <ul className="space-y-2">
+              {dustySongs.slice(0, 6).map((song) => (
+                <li key={song.id} className="flex items-center justify-between gap-3 rounded-xl bg-muted/25 px-3 py-3 text-sm transition-colors hover:bg-muted/45">
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-foreground">{song.title}</div>
+                    {song.author && <div className="mt-0.5 truncate text-xs text-muted-foreground">{song.author}</div>}
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-card px-2.5 py-1 text-[11px] font-medium text-secondary shadow-sm">
+                    <Clock3 className="h-3 w-3" /> {song.daysSinceLastPlayed !== null ? `${song.daysSinceLastPlayed}d ago` : "Not played"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
     </div>
   );
 };
