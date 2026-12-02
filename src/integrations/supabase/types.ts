@@ -21,6 +21,7 @@ export type Database = {
           completed_by: string | null
           is_done: boolean
         }
+        ComputedFields: never
         Insert: {
           action_id: string
           completed_at?: string | null
@@ -39,21 +40,22 @@ export type Database = {
         Row: {
           actor_id: string | null
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           ts: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           id?: string
-          payload: Json
+          payload: NonNullable<Json>
           ts?: string
           type: string
         }
         Update: {
           actor_id?: string | null
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           ts?: string
           type?: string
         }
@@ -81,6 +83,7 @@ export type Database = {
           year: number
           youth_attendance: number
         }
+        ComputedFields: never
         Insert: {
           adjusted_total?: number
           created_at?: string
@@ -137,6 +140,7 @@ export type Database = {
           monthly_giving_deposits: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           cd_0668?: number | null
           cd_1941?: number | null
@@ -170,6 +174,7 @@ export type Database = {
           payee: string | null
           payout_date: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -198,6 +203,7 @@ export type Database = {
           notes: string | null
           year: number
         }
+        ComputedFields: never
         Insert: {
           account_name: string
           amount: number
@@ -229,6 +235,7 @@ export type Database = {
           source: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -265,6 +272,7 @@ export type Database = {
           program_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -303,6 +311,7 @@ export type Database = {
           notes: string | null
           previous_stage: string | null
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -342,6 +351,7 @@ export type Database = {
           notes: string | null
           payment_method: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -383,6 +393,7 @@ export type Database = {
           invited_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           allowed_tabs?: string[]
@@ -413,6 +424,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           diagnostic?: Json | null
           law_n: string
@@ -436,6 +448,7 @@ export type Database = {
           promoted_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           law_n: string
           promoted_at?: string
@@ -463,6 +476,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -505,6 +519,7 @@ export type Database = {
           id: string
           member_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_name: string
@@ -553,6 +568,7 @@ export type Database = {
           stage_updated_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -612,6 +628,7 @@ export type Database = {
           source: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -643,6 +660,7 @@ export type Database = {
           note: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -676,6 +694,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           member_id: string
           note?: string | null
@@ -699,6 +718,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -726,6 +746,7 @@ export type Database = {
           program_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enrollment_date?: string
@@ -765,6 +786,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -784,6 +806,7 @@ export type Database = {
           tab_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -805,6 +828,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           statement?: string | null
